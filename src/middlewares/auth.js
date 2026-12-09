@@ -20,11 +20,11 @@ const userAuth = async(req,res,next)=>{
         }
         //send user back to api which call this auth as we have 
         // already know logged in user and apis using this auth might need it and they dont need to call it again
-        res.user = user;
+        req.user = user;
         next();
     }
-    catch(err){
-        res.status(400).send("ERROR-", err.message);
+    catch(error){
+        res.status(400).send("ERRORR-"+error.message);
     }
 };
 module.exports = {userAuth}

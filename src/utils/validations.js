@@ -10,4 +10,11 @@ const validateSignupData=(req)=>{
         throw new Error("Invalid email id");
     }
 }
-module.exports = {validateSignupData}
+const validateEditProfileData=(req)=>{
+    const allowedEditFields = ["firstName","lastName","age","about","skills"];
+    const isFieldValid = Object.keys(req.body).every((key) =>
+        allowedEditFields.includes(key)
+    )
+    return isFieldValid;
+}
+module.exports = {validateSignupData,validateEditProfileData}

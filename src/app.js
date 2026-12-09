@@ -1,75 +1,17 @@
 const express = require("express");
 const app = express();
 const connectDB = require("./config/database.js");
-const User = require("./models/user.js");
-const {validateSignupData} = require("./utils/validations.js");
-const bcrypt = require("bcrypt");
 const cookieParser = require("cookie-parser");
-const jwt =  require("jsonwebtoken");
-const {userAuth} = require("./middlewares/auth.js");
+const authRouter = require("./routes/auth.js");
+const profileRouter = require("./routes/profile.js");
+const requestRouter = require("./routes/request.js");
 
 app.use(express.json());   // middleware to read json object
 app.use(cookieParser());    // middleware to read response cookie
-
-app.post("/signup",async(req,res) =>{
-    console.log(req.body);
-
-    // just for testing with hardcoded object
-    // const user = new User({
-    //     firstName:"shreya",
-    //     lastName:"Rajmane",
-    //     gender:"Female",
-    //     passsword:"test",
-    //     age: 29,
-    //     emailId:"ssr@gmail.com"
-    // })
-    try{
-        validateSignupData(req);
-        const {firstName,lastName,emailId,password} = req.body;
-        const passwordHash = await bcrypt.hash(password,10);
-        const user = new User({firstName,lastName,emailId,password:passwordHash});
-        await user.save(); 
-        res.send('data saved');
-    }
-    catch (err){
-        console.log(err)
-    }
-})
-
-app.get("/profile",userAuth,async(req,res) =>{
-    try{
-        const user = res.user
-        console.log('logged in user is -',user);
-        res.send(user);
-    } 
-    catch(error){
-        res.status(400).send("ERROR-"+error.message);
-    }
-    
-})
-
-app.post("/login",async(req,res)=>{
-    try{
-        const {emailId,password} = req.body;
-        //first check if email id is resent in db or not and then compare password if user exist
-        const user = await User.findOne({emailId:emailId});
-        if(!user){
-            throw new Error("Email id is not present")
-        }
-        const isPasswordValid = user.validatePassword(password);
-        if(isPasswordValid){
-            const token = await user.getJWT(); 
-            res.cookie("token",token);
-            res.send("login successful")
-        }
-        else{
-            throw new Error("Password is not correct");
-        }
-    }
-    catch(err){
-        res.status(404).send(err.message)
-    }
-})
+ 
+app.use("/",authRouter);
+app.use("/",profileRouter);
+app.use("/",requestRouter); 
 
 
 connectDB().then(()=>{
