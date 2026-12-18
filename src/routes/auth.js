@@ -19,11 +19,11 @@ authRouter.post("/signup",async(req,res) =>{
     // })
     try{
         validateSignupData(req);
-        const {firstName,lastName,emailId,password} = req.body;
+        const {firstName,lastName,emailId,password,age,skills,about} = req.body;
         const passwordHash = await bcrypt.hash(password,10);
-        const user = new User({firstName,lastName,emailId,password:passwordHash});
+        const user = new User({firstName,lastName,emailId,password:passwordHash,age,skills,about});
         await user.save(); 
-        res.send('data saved');
+        res.send('User created');
     }
     catch (err){
         res.status(404).send("ERROR"+err.message);

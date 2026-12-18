@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const connectionRequestSchema= mongoose.Schema({
     fromUserId:{
         type:mongoose.Schema.Types.ObjectId,
+        ref:"User"
     },
     toUserId:{
         type:mongoose.Schema.Types.ObjectId,
@@ -11,7 +12,7 @@ const connectionRequestSchema= mongoose.Schema({
         type:String,
         required:true,
         enum:{
-            values:["ignored","intrested","accepted","rejected"],
+            values:["ignored","interested","accepted","rejected"],
             message:'{value} is incorrect status type'
         }
     },
